@@ -35,8 +35,13 @@ import Toybox.Application;
 // Everything scales relative to dc.getWidth()/getHeight() from a 454x454 base;
 // monkey.jungle supplies correctly-sized fonts per panel.
 //
+// The Paper setting picks the page: white filler paper, a yellow legal pad, or
+// the dark page - the same note on black paper, written in gel pens (white,
+// blue, pink) with the rules and margin dimmed to match.
+//
 // AMOLED Always-On: burn-in-safe minimal page - black screen, just the time
-// in dim blue ink, shifted a little each minute.
+// in dim ink, shifted a little each minute. The ink follows the chosen pen,
+// and on the dark page it follows the gel pens.
 //
 class NotebookView extends WatchUi.WatchFace {
 
@@ -77,15 +82,46 @@ class NotebookView extends WatchUi.WatchFace {
     private const C_PAPER_LEGAL    = 0xF6DE7A;
     private const C_HOLE_RIM_LEGAL = 0xB0A05C;
 
+    // Dark variant (PaperStyle 2): the same note, but on black paper written
+    // with gel pens - the ink has to invert too, or nothing is legible.
+    // Gel ink on black is near-neon and almost fully saturated, so these run
+    // much hotter than the ballpoint palette; the page and its printed lines
+    // drop back correspondingly so the ink is the only bright thing.
+    private const C_PAPER_DARK    = 0x080810;  // near-black paper
+    private const C_RULE_DARK     = 0x1E2C3C;  // rules barely there
+    private const C_MARGIN_DARK   = 0x6A2434;  // margin printed, not written
+    private const C_HOLE_RIM_DARK = 0x3C3C44;  // rim catches light against black
+    private const C_INK_BLUE_DK   = 0x30D8FF;  // electric blue gel pen
+    private const C_INK_BLACK_DK  = 0xFFFFFF;  // white gel pen (stands in for black)
+    private const C_INK_RED_DK    = 0xFF3C8C;  // hot pink gel pen
+
+    // Gel pens turned right down for always-on. Same hues as above, taken to
+    // roughly the brightness of the ballpoint always-on inks - the gel look
+    // survives the dimming because the hues stay saturated.
+    private const C_AOD_BLUE_GEL  = 0x1A6E82;
+    private const C_AOD_WHITE_GEL = 0x70707A;
+    private const C_AOD_PINK_GEL  = 0x82244A;
+
     // Rule spacing on the 454 base grid.
     private const RULE_SPACING = 38;
 
     // --- Settings (see resources/settings) ---
     private var mTimeInk as Number = 0;         // 0=blue 1=black 2=red
-    private var mPaperStyle as Number = 0;      // 0=white filler 1=yellow legal
+    private var mPaperStyle as Number = 0;      // 0=white filler 1=yellow legal 2=dark
     private var mShowWeather as Boolean = true;
     private var mShowHr as Boolean = true;
     private var mTimeSize as Number = 0;        // 0=normal 1=large 2=huge
+
+    // --- Active theme -------------------------------------------------------
+    // The paper and the three pens for the chosen PaperStyle. Everything draws
+    // through these, so the dark page is the same note in different ink.
+    private var mPaper as Number = C_PAPER;
+    private var mRule as Number = C_RULE;
+    private var mMargin as Number = C_MARGIN;
+    private var mHoleRim as Number = C_HOLE_RIM;
+    private var mInkBlue as Number = C_INK_BLUE;
+    private var mInkBlack as Number = C_INK_BLACK;
+    private var mInkRed as Number = C_INK_RED;
 
     // The time size actually loaded into mFontTime, so applyTimeFont() only hits
     // loadResource when the setting really changed (it can fire from onUpdate).
@@ -110,11 +146,41 @@ class NotebookView extends WatchUi.WatchFace {
             // keep defaults
         }
         if (mTimeInk < 0 || mTimeInk > 2) { mTimeInk = 0; }
-        if (mPaperStyle < 0 || mPaperStyle > 1) { mPaperStyle = 0; }
+        if (mPaperStyle < 0 || mPaperStyle > 2) { mPaperStyle = 0; }
         if (mTimeSize < 0 || mTimeSize > 2) { mTimeSize = 0; }
+        applyTheme();
         // Swap the time font now if the panel is known (onSettingsChanged path);
         // before onLayout, applyTimeFont() runs there instead.
         if (mWidth != 0) { applyTimeFont(); }
+    }
+
+    // Point the drawing colors at the palette for the chosen paper. Only the
+    // dark page changes the pens; the two light papers share one ink set.
+    private function applyTheme() as Void {
+        if (mPaperStyle == 2) {
+            mPaper = C_PAPER_DARK;
+            mRule = C_RULE_DARK;
+            mMargin = C_MARGIN_DARK;
+            mHoleRim = C_HOLE_RIM_DARK;
+            mInkBlue = C_INK_BLUE_DK;
+            mInkBlack = C_INK_BLACK_DK;
+            mInkRed = C_INK_RED_DK;
+            return;
+        }
+        mPaper = (mPaperStyle == 1) ? C_PAPER_LEGAL : C_PAPER;
+        mRule = C_RULE;
+        mMargin = C_MARGIN;
+        mHoleRim = (mPaperStyle == 1) ? C_HOLE_RIM_LEGAL : C_HOLE_RIM;
+        mInkBlue = C_INK_BLUE;
+        mInkBlack = C_INK_BLACK;
+        mInkRed = C_INK_RED;
+    }
+
+    // Gel ink lays down a heavier, opaque line than ballpoint. Strokes that are
+    // written with a pen (the squiggle, the doodles) thicken up on the dark
+    // page; the printed rules and margin stay as thin as they are on paper.
+    private function inkPen(w as Number) as Number {
+        return (mPaperStyle == 2) ? w + 1 : w;
     }
 
     // Load only the time font the TimeSize setting asks for (normal / large /
@@ -154,12 +220,21 @@ class NotebookView extends WatchUi.WatchFace {
 
     // The pen chosen for the big time, and its dim always-on counterpart.
     private function timeInkColor() as Number {
-        if (mTimeInk == 1) { return C_INK_BLACK; }
-        if (mTimeInk == 2) { return C_INK_RED; }
-        return C_INK_BLUE;
+        if (mTimeInk == 1) { return mInkBlack; }
+        if (mTimeInk == 2) { return mInkRed; }
+        return mInkBlue;
     }
 
+    // The always-on page is black either way, so it's already the dark note -
+    // on dark paper the ink follows the gel pens instead of the ballpoints.
+    // Both sets stay heavily dimmed: always-on runs for hours on the same
+    // pixels, and burn-in protection is the whole point of this page.
     private function aodInkColor() as Number {
+        if (mPaperStyle == 2) {
+            if (mTimeInk == 1) { return C_AOD_WHITE_GEL; }
+            if (mTimeInk == 2) { return C_AOD_PINK_GEL; }
+            return C_AOD_BLUE_GEL;
+        }
         if (mTimeInk == 1) { return 0x505058; }
         if (mTimeInk == 2) { return 0x703040; }
         return C_AOD_INK;
@@ -219,12 +294,11 @@ class NotebookView extends WatchUi.WatchFace {
 
     // Lined filler paper: warm white, blue rules, red margin, punch holes.
     private function drawPaper(dc as Dc) as Void {
-        var paper = (mPaperStyle == 1) ? C_PAPER_LEGAL : C_PAPER;
-        dc.setColor(paper, paper);
+        dc.setColor(mPaper, mPaper);
         dc.clear();
 
         // Blue rules across the page.
-        dc.setColor(C_RULE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(mRule, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(mWidth > 300 ? 2 : 1);
         var spacing = s(RULE_SPACING);
         var y = spacing;
@@ -234,7 +308,7 @@ class NotebookView extends WatchUi.WatchFace {
         }
 
         // Red margin line.
-        dc.setColor(C_MARGIN, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(mMargin, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(mWidth > 300 ? 2 : 1);
         var mx = s(96);
         dc.drawLine(mx, 0, mx, mHeight);
@@ -249,9 +323,11 @@ class NotebookView extends WatchUi.WatchFace {
             var chord = chordHalf(r, dy);
             var hx = mCenterX - chord + inset;
             var hy = mCenterY + dy;
-            dc.setColor(0x181818, Graphics.COLOR_TRANSPARENT);
+            // On black paper the punched hole can't be darker than the page,
+            // so it reads purely off the lighter rim.
+            dc.setColor(mPaperStyle == 2 ? 0x000000 : 0x181818, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(hx, hy, holeR);
-            dc.setColor(mPaperStyle == 1 ? C_HOLE_RIM_LEGAL : C_HOLE_RIM, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(mHoleRim, Graphics.COLOR_TRANSPARENT);
             dc.setPenWidth(mWidth > 300 ? 2 : 1);
             dc.drawCircle(hx, hy, holeR);
         }
@@ -276,7 +352,7 @@ class NotebookView extends WatchUi.WatchFace {
         var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as Array<String>;
         var dateStr = days[(today.day_of_week as Number) - 1] + ", " +
                       months[(today.month as Number) - 1] + " " + today.day;
-        writeOn(dc, mFontDate, ASC_DATE, dateStr, mCenterX, s(76), Graphics.TEXT_JUSTIFY_CENTER, C_INK_BLACK);
+        writeOn(dc, mFontDate, ASC_DATE, dateStr, mCenterX, s(76), Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
 
         // Weather on the two rules between the date and the time: doodled
         // icon + temperature, then the day's condition word.
@@ -300,12 +376,12 @@ class NotebookView extends WatchUi.WatchFace {
         // note in red beside it - then Body Battery on the short last rule).
         drawStepsLine(dc, s(304));
         writeOn(dc, mFontBody, ASC_BODY, "cals: " + formatSteps(getCalories()),
-                mCenterX, s(342), Graphics.TEXT_JUSTIFY_CENTER, C_INK_BLACK);
+                mCenterX, s(342), Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
         drawBattMsgsLine(dc, s(380));
         var bb = getBodyBattery();
         if (bb != null) {
             writeOn(dc, mFontSmall, ASC_SMALL, "energy: " + bb.toString() + "%",
-                    mCenterX, s(418), Graphics.TEXT_JUSTIFY_CENTER, C_INK_BLUE);
+                    mCenterX, s(418), Graphics.TEXT_JUSTIFY_CENTER, mInkBlue);
         }
     }
 
@@ -315,7 +391,7 @@ class NotebookView extends WatchUi.WatchFace {
         var stepsStr = "steps: " + formatSteps(getSteps());
         if (!mShowHr) {
             writeOn(dc, mFontBody, ASC_BODY, stepsStr, mCenterX, ruleY,
-                    Graphics.TEXT_JUSTIFY_CENTER, C_INK_BLACK);
+                    Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
             return;
         }
         var hr = getHeartRate();
@@ -324,10 +400,10 @@ class NotebookView extends WatchUi.WatchFace {
         var hrW = dc.getTextWidthInPixels(hrStr, mFontBody as Graphics.FontType);
         var heartW = s(22);
         var x = mCenterX - (stepsW + s(16) + heartW + hrW) / 2;
-        writeOn(dc, mFontBody, ASC_BODY, stepsStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, C_INK_BLACK);
-        drawHeart(dc, x + stepsW + s(16) + s(10), ruleY - s(12), s(10), C_INK_RED);
+        writeOn(dc, mFontBody, ASC_BODY, stepsStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkBlack);
+        drawHeart(dc, x + stepsW + s(16) + s(10), ruleY - s(12), s(10), mInkRed);
         writeOn(dc, mFontBody, ASC_BODY, hrStr, x + stepsW + s(16) + heartW, ruleY,
-                Graphics.TEXT_JUSTIFY_LEFT, C_INK_RED);
+                Graphics.TEXT_JUSTIFY_LEFT, mInkRed);
     }
 
     // Rule 10: device battery in blue cursive with the phone's notification
@@ -340,8 +416,8 @@ class NotebookView extends WatchUi.WatchFace {
         var battW = dc.getTextWidthInPixels(battStr, mFontSmall as Graphics.FontType);
         var msgW = dc.getTextWidthInPixels(msgStr, mFontSmall as Graphics.FontType);
         var x = mCenterX - (battW + s(18) + msgW) / 2;
-        writeOn(dc, mFontSmall, ASC_SMALL, battStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, C_INK_BLUE);
-        writeOn(dc, mFontSmall, ASC_SMALL, msgStr, x + battW + s(18), ruleY, Graphics.TEXT_JUSTIFY_LEFT, C_INK_RED);
+        writeOn(dc, mFontSmall, ASC_SMALL, battStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkBlue);
+        writeOn(dc, mFontSmall, ASC_SMALL, msgStr, x + battW + s(18), ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkRed);
     }
 
     // Weather on the two rules between the date and the time: the doodled
@@ -360,9 +436,9 @@ class NotebookView extends WatchUi.WatchFace {
         var startX = mCenterX - (iconW + gap + tempW) / 2;
         drawWeatherIcon(dc, wx[2] as Number, startX + iconW / 2, ruleY1 - s(13));
         writeOn(dc, mFontDate, ASC_DATE, temp, startX + iconW + gap, ruleY1,
-                Graphics.TEXT_JUSTIFY_LEFT, C_INK_BLACK);
+                Graphics.TEXT_JUSTIFY_LEFT, mInkBlack);
         writeOn(dc, mFontSmall, ASC_SMALL, wx[1] as String, mCenterX, ruleY2,
-                Graphics.TEXT_JUSTIFY_CENTER, C_INK_BLUE);
+                Graphics.TEXT_JUSTIFY_CENTER, mInkBlue);
     }
 
     // --------------------------------------------------------------- doodles
@@ -370,7 +446,7 @@ class NotebookView extends WatchUi.WatchFace {
     // Wavy underline squiggle (sine polyline).
     private function drawSquiggle(dc as Dc, x1 as Number, x2 as Number, y as Number, amp as Number, color as Number) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(mWidth > 300 ? 3 : 2);
+        dc.setPenWidth(inkPen(mWidth > 300 ? 3 : 2));
         var step = s(6);
         if (step < 2) { step = 2; }
         var px = x1;
@@ -411,14 +487,14 @@ class NotebookView extends WatchUi.WatchFace {
     // Doodled weather icon, blue ballpoint (red lightning for storms),
     // centered at (x, y).
     private function drawWeatherIcon(dc as Dc, kind as Number, x as Number, y as Number) as Void {
-        dc.setPenWidth(mWidth > 300 ? 2 : 1);
+        dc.setPenWidth(inkPen(mWidth > 300 ? 2 : 1));
 
         if (kind == WX_SUN || kind == WX_PARTLY) {
             // sun: a circle with rays scribbled around it
             var sx = (kind == WX_PARTLY) ? x - s(5) : x;
             var sy = (kind == WX_PARTLY) ? y - s(5) : y;
             var r = (kind == WX_PARTLY) ? s(7) : s(9);
-            dc.setColor(C_INK_BLUE, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(mInkBlue, Graphics.COLOR_TRANSPARENT);
             dc.drawCircle(sx, sy, r);
             for (var i = 0; i < 8; i++) {
                 var ang = i * 0.7854;  // 45 degrees
@@ -432,7 +508,7 @@ class NotebookView extends WatchUi.WatchFace {
         if (kind == WX_SNOW) {
             // snowflake: three crossed strokes
             var fr = s(11);
-            dc.setColor(C_INK_BLUE, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(mInkBlue, Graphics.COLOR_TRANSPARENT);
             dc.drawLine(x, y - fr, x, y + fr);
             dc.drawLine(x - (fr * 0.87).toNumber(), y - fr / 2, x + (fr * 0.87).toNumber(), y + fr / 2);
             dc.drawLine(x - (fr * 0.87).toNumber(), y + fr / 2, x + (fr * 0.87).toNumber(), y - fr / 2);
@@ -442,7 +518,7 @@ class NotebookView extends WatchUi.WatchFace {
             // cloud: three bumps and a flat bottom, shifted down for rain/storm
             var cy = (kind == WX_RAIN || kind == WX_STORM) ? y - s(5) : y;
             var cx = (kind == WX_PARTLY) ? x + s(4) : x;
-            dc.setColor(C_INK_BLUE, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(mInkBlue, Graphics.COLOR_TRANSPARENT);
             dc.drawCircle(cx - s(7), cy + s(2), s(5));
             dc.drawCircle(cx, cy - s(2), s(7));
             dc.drawCircle(cx + s(7), cy + s(2), s(5));
@@ -451,7 +527,7 @@ class NotebookView extends WatchUi.WatchFace {
 
         if (kind == WX_RAIN) {
             // three slanted rain strokes under the cloud
-            dc.setColor(C_INK_BLUE, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(mInkBlue, Graphics.COLOR_TRANSPARENT);
             for (var i = -1; i <= 1; i++) {
                 var rx = x + i * s(7);
                 dc.drawLine(rx + s(2), y + s(5), rx - s(2), y + s(12));
@@ -460,7 +536,7 @@ class NotebookView extends WatchUi.WatchFace {
 
         if (kind == WX_STORM) {
             // red lightning zigzag under the cloud
-            dc.setColor(C_INK_RED, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(mInkRed, Graphics.COLOR_TRANSPARENT);
             dc.drawLine(x + s(2), y + s(2), x - s(3), y + s(8));
             dc.drawLine(x - s(3), y + s(8), x + s(2), y + s(8));
             dc.drawLine(x + s(2), y + s(8), x - s(2), y + s(14));

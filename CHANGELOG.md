@@ -4,6 +4,19 @@ All notable changes to Passed Note are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project aims to
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-07-30
+
+### Added
+- **Dark page** — a third **Paper** option: the same note on near-black paper,
+  written in gel pens (white, electric blue, hot pink) with the printed rules
+  and margin dimmed so the ink is the only bright thing on the page. Pen
+  strokes (the time's squiggle, the weather doodle) thicken by a pixel to match
+  how gel ink lays down heavier than ballpoint. All drawing now goes through an
+  active-theme palette rather than the fixed ink constants.
+- On AMOLED watches the **always-on page follows the gel palette** when the dark
+  paper is selected — the same hues taken down to the brightness of the existing
+  always-on inks, so the gel look survives without weakening burn-in protection.
+
 ## [1.1.0] - 2026-07-20
 
 ### Added

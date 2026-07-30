@@ -37,6 +37,8 @@ ballpoint with the occasional red gel pen:
   ("energy: 87%")
 - 🔥 **Calories** and your **notification count** ("3 msgs!") squeezed onto
   the last rule
+- 📄 **Three papers** — white filler paper, a yellow legal pad, or the dark
+  page: the same note on near-black paper, rewritten in gel pens
 - 😴 **Burn-in-safe Always-On** — black page, just the time in dim ink,
   nudged each minute
 
@@ -45,9 +47,11 @@ Every line of handwriting sits ON the notebook rules, like the real thing.
 </td>
 <td width="45%" valign="top" align="center">
 
-<img src="assets/screen_active.png" alt="Passed Note on a 454×454 AMOLED panel" width="300" />
+<img src="assets/screen_active.png" alt="Passed Note on notebook paper, 454×454 AMOLED panel" width="240" />
 
-<sub><i>Live render on a 454×454 AMOLED panel</i></sub>
+<img src="assets/screen_dark.png" alt="Passed Note on the dark page, written in gel pens" width="240" />
+
+<sub><i>Live renders on a 454×454 AMOLED panel —<br/>notebook paper, and the dark page in gel pens</i></sub>
 
 </td>
 </tr>
@@ -62,8 +66,9 @@ Every line of handwriting sits ON the notebook rules, like the real thing.
 | **Four real handwriting fonts** | The time, date, stats, and notes are each "written" by a different kid — Segoe Script, Segoe Print, and Ink Free, baked into per-resolution bitmap fonts. |
 | **Dynamic weather doodle** | The icon is sketched in pen strokes and switches with the live conditions: sun, sun-behind-cloud, cloud, rain, snowflake, or a storm cloud with a red lightning bolt. |
 | **Notebook paper, drawn procedurally** | Rules, margin, and punch holes are all drawn to scale on every panel size — no background bitmaps. |
-| **Settings** | Choose which pen wrote the time (blue / black / red), the paper style (white filler paper or a yellow legal pad), and toggle the weather block and heart-rate doodle. |
-| **Always-On mode** | On AMOLED watches the sleeping face is a black page with just the time in dim ink, shifted a little each minute to satisfy burn-in protection. |
+| **Dark page** | The same note on near-black paper, written in gel pens — white, electric blue, and hot pink — with the printed rules and margin dimmed right down so the ink is the only bright thing. Pen strokes thicken by a pixel, the way gel ink lays down heavier than ballpoint. |
+| **Settings** | Choose how big the time is written, which pen wrote it (blue / black / red), the paper style (white filler paper, a yellow legal pad, or the dark page), and toggle the weather block and heart-rate doodle. |
+| **Always-On mode** | On AMOLED watches the sleeping face is a black page with just the time in dim ink, shifted a little each minute to satisfy burn-in protection. The ink follows your chosen pen, and follows the gel pens when the dark page is selected. |
 | **Graceful degradation** | Weather, Body Battery, and heart rate all hide cleanly when the device has no data — the note just gets shorter. |
 
 ## ⚙️ Settings
@@ -72,8 +77,9 @@ Configure from the Connect IQ store app / Garmin Connect mobile:
 
 | Setting | Options | Default |
 |---|---|---|
+| **Time Size** | Normal · Large · Huge | Normal |
 | **Time Pen** | 🖊 Blue ballpoint · ✒ Black ballpoint · ❤ Red gel pen | Blue |
-| **Paper** | 📄 Notebook paper · 📒 Yellow legal pad | Notebook |
+| **Paper** | 📄 Notebook paper · 📒 Yellow legal pad · 🌙 Dark (gel pens) | Notebook |
 | **Show Weather** | on / off | on |
 | **Show Heart Rate** | on / off | on |
 

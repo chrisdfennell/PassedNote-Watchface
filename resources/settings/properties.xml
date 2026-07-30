@@ -2,7 +2,7 @@
     <!-- Which pen wrote the time (and its squiggle). 0=blue 1=black 2=red -->
     <property id="TimeInk" type="number">0</property>
 
-    <!-- Paper style. 0=white filler paper 1=yellow legal pad -->
+    <!-- Paper style. 0=white filler paper 1=yellow legal pad 2=dark (gel pens) -->
     <property id="PaperStyle" type="number">0</property>
 
     <!-- Show the weather block between the date and the time -->

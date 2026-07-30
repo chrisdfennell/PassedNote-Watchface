@@ -18,6 +18,7 @@
     <string id="PaperStylePrompt">What kind of paper was the note written on?</string>
     <string id="PaperWhite">📄 Notebook paper</string>
     <string id="PaperLegal">📒 Yellow legal pad</string>
+    <string id="PaperDark">🌙 Dark (gel pens)</string>
 
     <string id="ShowWeatherTitle">Show Weather</string>
     <string id="ShowWeatherPrompt">Show the doodled weather and temperature between the date and the time.</string>
