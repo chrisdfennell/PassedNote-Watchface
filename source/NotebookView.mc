@@ -23,16 +23,24 @@ import Toybox.Application;
 //       date  "friday, jul 4"                     neat printing, black pen
 //       wx    doodled dynamic icon + "74°", condition word on the rule below
 //       time  big loopy script, blue pen, with a squiggle underline
-//   - Below the time, everything is centered, grouped by category with one
-//     pen per category:
+//   - Below the time are four rules with two slots each, left and right. Each
+//     slot is set in the settings and can hold any of the metrics in the
+//     catalog below (or nothing). Out of the box they spell the note the face
+//     has always written:
 //       activity  "steps: 8,432 ♥80" then "cals: 1,850"   black scrawl
 //       power     "batt: 82%" + "3 msgs!" in red, then "energy: 87%" on the
 //                 short last rule                          blue cursive
 //
-// Every field except the time can be switched off in the settings. The four
-// lines below the time take the rules from the top down, so hiding one closes
-// the gap rather than leaving a blank rule mid-note; turn them all off and the
-// page is just the time.
+// Each slot also picks its own pen from the pencil case - blue or black
+// ballpoint, or a red, green, or purple gel pen - so you can write the note in
+// any mixture you like. Left on automatic a field keeps the pen its category
+// has always used, which is what makes the stock arrangement look like one
+// kid's handwriting. Pens follow the paper, so green is a green ballpoint on
+// filler paper and a neon green gel pen on the dark page.
+//
+// A rule with both slots empty is skipped and the rules below move up, so an
+// empty slot closes the gap rather than leaving a blank rule mid-note; empty
+// every slot and the page is just the time.
 //
 // Text baselines sit ON the notebook rules (like real handwriting) using the
 // per-font ascent ratios measured from the generated .fnt metrics.
@@ -70,7 +78,7 @@ class NotebookView extends WatchUi.WatchFace {
     // generated .fnt files) so handwriting sits on the notebook rules.
     private const ASC_TIME  = 0.687;
     private const ASC_DATE  = 0.717;
-    private const ASC_BODY  = 0.767;
+    private const ASC_BODY  = 0.707;
     private const ASC_SMALL = 0.689;
 
     // --- Palette ------------------------------------------------------------
@@ -81,6 +89,8 @@ class NotebookView extends WatchUi.WatchFace {
     private const C_INK_BLUE   = 0x1B3E9E;  // blue ballpoint
     private const C_INK_BLACK  = 0x282830;  // black ballpoint (soft, not pure black)
     private const C_INK_RED    = 0xC83250;  // red gel pen (doodles, heart rate)
+    private const C_INK_GREEN  = 0x2E7D4F;  // green gel pen
+    private const C_INK_PURPLE = 0x7B4BA8;  // purple gel pen
     private const C_AOD_INK    = 0x3A4A78;  // dim blue for always-on
 
     // Yellow legal pad variant (PaperStyle 1).
@@ -99,13 +109,23 @@ class NotebookView extends WatchUi.WatchFace {
     private const C_INK_BLUE_DK   = 0x30D8FF;  // electric blue gel pen
     private const C_INK_BLACK_DK  = 0xFFFFFF;  // white gel pen (stands in for black)
     private const C_INK_RED_DK    = 0xFF3C8C;  // hot pink gel pen
+    private const C_INK_GREEN_DK  = 0x3CFF9E;  // neon green gel pen
+    private const C_INK_PURPLE_DK = 0xB86CFF;  // bright purple gel pen
 
     // Gel pens turned right down for always-on. Same hues as above, taken to
     // roughly the brightness of the ballpoint always-on inks - the gel look
     // survives the dimming because the hues stay saturated.
-    private const C_AOD_BLUE_GEL  = 0x1A6E82;
-    private const C_AOD_WHITE_GEL = 0x70707A;
-    private const C_AOD_PINK_GEL  = 0x82244A;
+    private const C_AOD_BLUE_GEL   = 0x1A6E82;
+    private const C_AOD_WHITE_GEL  = 0x70707A;
+    private const C_AOD_PINK_GEL   = 0x82244A;
+    private const C_AOD_GREEN_GEL  = 0x1E7A4E;
+    private const C_AOD_PURPLE_GEL = 0x5A3288;
+
+    // The same five pens dimmed for always-on on the two light papers.
+    private const C_AOD_BLACK   = 0x505058;
+    private const C_AOD_RED     = 0x703040;
+    private const C_AOD_GREEN   = 0x2E5A42;
+    private const C_AOD_PURPLE  = 0x50386E;
 
     // Rule spacing on the 454 base grid.
     private const RULE_SPACING = 38;
@@ -115,16 +135,61 @@ class NotebookView extends WatchUi.WatchFace {
     private var mPaperStyle as Number = 0;      // 0=white filler 1=yellow legal 2=dark
     private var mTimeSize as Number = 0;        // 0=normal 1=large 2=huge
 
-    // Which fields get written on the note. Every one of these can be turned
-    // off - the time is the only thing that always stays.
+    // The date and the weather sit on their own rules above the time, so they
+    // stay simple on/off. Everything below the time is a slot (see mFields).
     private var mShowDate as Boolean = true;
     private var mShowWeather as Boolean = true;
-    private var mShowSteps as Boolean = true;
-    private var mShowHr as Boolean = true;
-    private var mShowCals as Boolean = true;
-    private var mShowBatt as Boolean = true;
-    private var mShowMsgs as Boolean = true;
-    private var mShowEnergy as Boolean = true;
+
+    // --- Metric catalog -----------------------------------------------------
+    // What can be written in a slot. These ids are the values stored in the
+    // settings, so they must never be renumbered - only appended to.
+    private const M_NONE     = 0;
+    private const M_STEPS    = 1;
+    private const M_CALS     = 2;
+    private const M_DIST     = 3;
+    private const M_FLOORS   = 4;
+    private const M_ACTIVE   = 5;
+    private const M_GOAL     = 6;
+    private const M_HR       = 7;
+    private const M_ENERGY   = 8;
+    private const M_STRESS   = 9;
+    private const M_BREATH   = 10;
+    private const M_BATT     = 11;
+    private const M_BATTDAYS = 12;
+    private const M_MSGS     = 13;
+    private const M_ALARMS   = 14;
+    private const M_ALT      = 15;
+    private const M_LAST     = 15;   // highest valid id, for clamping
+
+    // The four rules below the time carry two slots each, left and right, in
+    // the order [rule1 left, rule1 right, rule2 left, ...]. The defaults spell
+    // out the note the face has always written.
+    private var mFields as Array<Number> =
+        [M_STEPS, M_HR, M_CALS, M_NONE, M_BATT, M_MSGS, M_ENERGY, M_NONE] as Array<Number>;
+
+    private const FIELD_KEYS = ["Field1L", "Field1R", "Field2L", "Field2R",
+                                "Field3L", "Field3R", "Field4L", "Field4R"] as Array<String>;
+
+    // --- Pens ---------------------------------------------------------------
+    // The pencil case. Every pen themes with the paper, so picking "green"
+    // gets the green ballpoint on filler paper and the neon green gel pen on
+    // the dark page. PEN_AUTO leaves the field with its category's pen, which
+    // is what keeps the stock arrangement looking hand-written by one kid.
+    private const PEN_AUTO   = 0;
+    private const PEN_BLUE   = 1;
+    private const PEN_BLACK  = 2;
+    private const PEN_RED    = 3;
+    private const PEN_GREEN  = 4;
+    private const PEN_PURPLE = 5;
+    private const PEN_LAST   = 5;
+
+    // One pen per slot, same order as mFields.
+    private var mPens as Array<Number> =
+        [PEN_AUTO, PEN_AUTO, PEN_AUTO, PEN_AUTO,
+         PEN_AUTO, PEN_AUTO, PEN_AUTO, PEN_AUTO] as Array<Number>;
+
+    private const PEN_KEYS = ["Pen1L", "Pen1R", "Pen2L", "Pen2R",
+                              "Pen3L", "Pen3R", "Pen4L", "Pen4R"] as Array<String>;
 
     // --- Active theme -------------------------------------------------------
     // The paper and the three pens for the chosen PaperStyle. Everything draws
@@ -136,6 +201,8 @@ class NotebookView extends WatchUi.WatchFace {
     private var mInkBlue as Number = C_INK_BLUE;
     private var mInkBlack as Number = C_INK_BLACK;
     private var mInkRed as Number = C_INK_RED;
+    private var mInkGreen as Number = C_INK_GREEN;
+    private var mInkPurple as Number = C_INK_PURPLE;
 
     // The time size actually loaded into mFontTime, so applyTimeFont() only hits
     // loadResource when the setting really changed (it can fire from onUpdate).
@@ -155,17 +222,19 @@ class NotebookView extends WatchUi.WatchFace {
                 mTimeSize = propNum("TimeSize", mTimeSize);
                 mShowDate = propBool("ShowDate", mShowDate);
                 mShowWeather = propBool("ShowWeather", mShowWeather);
-                mShowSteps = propBool("ShowSteps", mShowSteps);
-                mShowHr = propBool("ShowHeartRate", mShowHr);
-                mShowCals = propBool("ShowCalories", mShowCals);
-                mShowBatt = propBool("ShowBattery", mShowBatt);
-                mShowMsgs = propBool("ShowNotifications", mShowMsgs);
-                mShowEnergy = propBool("ShowBodyBattery", mShowEnergy);
+                for (var i = 0; i < FIELD_KEYS.size(); i++) {
+                    var v = propNum(FIELD_KEYS[i], mFields[i]);
+                    // An id from a newer version than this one would draw
+                    // nothing; leave the slot as it was rather than blanking it.
+                    if (v >= M_NONE && v <= M_LAST) { mFields[i] = v; }
+                    var p = propNum(PEN_KEYS[i], mPens[i]);
+                    if (p >= PEN_AUTO && p <= PEN_LAST) { mPens[i] = p; }
+                }
             }
         } catch (e) {
             // keep defaults
         }
-        if (mTimeInk < 0 || mTimeInk > 2) { mTimeInk = 0; }
+        if (mTimeInk < 0 || mTimeInk > PEN_LAST - 1) { mTimeInk = 0; }
         if (mPaperStyle < 0 || mPaperStyle > 2) { mPaperStyle = 0; }
         if (mTimeSize < 0 || mTimeSize > 2) { mTimeSize = 0; }
         applyTheme();
@@ -185,6 +254,8 @@ class NotebookView extends WatchUi.WatchFace {
             mInkBlue = C_INK_BLUE_DK;
             mInkBlack = C_INK_BLACK_DK;
             mInkRed = C_INK_RED_DK;
+            mInkGreen = C_INK_GREEN_DK;
+            mInkPurple = C_INK_PURPLE_DK;
             return;
         }
         mPaper = (mPaperStyle == 1) ? C_PAPER_LEGAL : C_PAPER;
@@ -194,6 +265,8 @@ class NotebookView extends WatchUi.WatchFace {
         mInkBlue = C_INK_BLUE;
         mInkBlack = C_INK_BLACK;
         mInkRed = C_INK_RED;
+        mInkGreen = C_INK_GREEN;
+        mInkPurple = C_INK_PURPLE;
     }
 
     // Gel ink lays down a heavier, opaque line than ballpoint. Strokes that are
@@ -238,11 +311,26 @@ class NotebookView extends WatchUi.WatchFace {
         return dflt;
     }
 
-    // The pen chosen for the big time, and its dim always-on counterpart.
-    private function timeInkColor() as Number {
-        if (mTimeInk == 1) { return mInkBlack; }
-        if (mTimeInk == 2) { return mInkRed; }
+    // The ink a pen lays down on the paper in use. PEN_AUTO has no colour of
+    // its own - callers resolve it before asking.
+    private function penColor(pen as Number) as Number {
+        if (pen == PEN_BLACK)  { return mInkBlack; }
+        if (pen == PEN_RED)    { return mInkRed; }
+        if (pen == PEN_GREEN)  { return mInkGreen; }
+        if (pen == PEN_PURPLE) { return mInkPurple; }
         return mInkBlue;
+    }
+
+    // The pen a field is written with: whatever its slot was set to, or the
+    // pen its category has always used when the slot is left on automatic.
+    private function fieldInk(id as Number, pen as Number) as Number {
+        return (pen == PEN_AUTO) ? metricInk(id) : penColor(pen);
+    }
+
+    // The pen chosen for the big time. TimeInk predates the pen catalog, so it
+    // numbers from zero: 0=blue 1=black 2=red 3=green 4=purple.
+    private function timeInkColor() as Number {
+        return penColor(mTimeInk + 1);
     }
 
     // The always-on page is black either way, so it's already the dark note -
@@ -253,10 +341,14 @@ class NotebookView extends WatchUi.WatchFace {
         if (mPaperStyle == 2) {
             if (mTimeInk == 1) { return C_AOD_WHITE_GEL; }
             if (mTimeInk == 2) { return C_AOD_PINK_GEL; }
+            if (mTimeInk == 3) { return C_AOD_GREEN_GEL; }
+            if (mTimeInk == 4) { return C_AOD_PURPLE_GEL; }
             return C_AOD_BLUE_GEL;
         }
-        if (mTimeInk == 1) { return 0x505058; }
-        if (mTimeInk == 2) { return 0x703040; }
+        if (mTimeInk == 1) { return C_AOD_BLACK; }
+        if (mTimeInk == 2) { return C_AOD_RED; }
+        if (mTimeInk == 3) { return C_AOD_GREEN; }
+        if (mTimeInk == 4) { return C_AOD_PURPLE; }
         return C_AOD_INK;
     }
 
@@ -294,6 +386,17 @@ class NotebookView extends WatchUi.WatchFace {
     // Scale a 454-base coordinate to this panel.
     private function s(v as Number) as Number {
         return v * mWidth / 454;
+    }
+
+    // The y of notebook rule k, exactly where drawPaper() drew it.
+    //
+    // These have to be derived from the rule spacing rather than scaled from a
+    // 454-base coordinate: s(304) and 8 * s(38) agree on the 454 base, but
+    // anywhere else the integer division rounds each one separately and they
+    // drift apart - by 7px at the bottom of a 390px panel, which is enough to
+    // lift the handwriting clean off its rule.
+    private function ruleY(k as Number) as Number {
+        return k * s(RULE_SPACING);
     }
 
     function onUpdate(dc as Dc) as Void {
@@ -373,118 +476,209 @@ class NotebookView extends WatchUi.WatchFace {
             var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as Array<String>;
             var dateStr = days[(today.day_of_week as Number) - 1] + ", " +
                           months[(today.month as Number) - 1] + " " + today.day;
-            writeOn(dc, mFontDate, ASC_DATE, dateStr, mCenterX, s(76), Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
+            writeOn(dc, mFontDate, ASC_DATE, dateStr, mCenterX, ruleY(2), Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
         }
 
         // Weather on the two rules between the date and the time: doodled
         // icon + temperature, then the day's condition word.
         if (mShowWeather) {
-            drawWeather(dc, s(114), s(152));
+            drawWeather(dc, ruleY(3), ruleY(4));
         }
 
         // The time, written HUGE in the chosen pen, with an emphatic squiggle
-        // underline. The baseline stays on its notebook rule (s(266)); the Large
+        // underline. The baseline stays on its notebook rule (rule 7); the Large
         // and Huge sizes grow upward into the space above, so everything else
         // stays put on its own rule. The squiggle tracks the actual time width
         // so it underlines the whole thing at every size.
         var ink = timeInkColor();
-        writeOn(dc, mFontTime, ASC_TIME, timeStr, mCenterX, s(266), Graphics.TEXT_JUSTIFY_CENTER, ink);
+        writeOn(dc, mFontTime, ASC_TIME, timeStr, mCenterX, ruleY(7), Graphics.TEXT_JUSTIFY_CENTER, ink);
         var halfW = dc.getTextWidthInPixels(timeStr, mFontTime as Graphics.FontType) / 2 + s(6);
-        drawSquiggle(dc, mCenterX - halfW, mCenterX + halfW, s(276), s(4), ink);
+        drawSquiggle(dc, mCenterX - halfW, mCenterX + halfW, ruleY(7) + s(10), s(4), ink);
 
         drawBodyLines(dc);
     }
 
-    // The lines below the time: four rules, centered, grouped by category with
-    // one pen per category - activity in black scrawl (steps + pulse, then
-    // calories), power in blue cursive (battery, with the phone note in red
-    // beside it, then Body Battery).
-    //
-    // Whichever lines are turned on take the rules from the top down, so
-    // hiding a field closes the gap instead of leaving a blank rule in the
-    // middle of the note. Lines only ever move up, so nothing lands on the
-    // short last rule that wasn't already going there.
-    private const LINE_STEPS  = 0;
-    private const LINE_CALS   = 1;
-    private const LINE_POWER  = 2;
-    private const LINE_ENERGY = 3;
-
+    // The four rules below the time, two slots to a rule. A rule with nothing
+    // in either slot is skipped and the ones under it move up, so an empty
+    // slot closes the gap instead of leaving a blank rule in the middle of the
+    // note. Rules only ever move up, so nothing lands on the short last rule
+    // that wasn't already headed there.
     private function drawBodyLines(dc as Dc) as Void {
-        var bb = mShowEnergy ? getBodyBattery() : null;
-
-        var lines = [] as Array<Number>;
-        if (mShowSteps || mShowHr) { lines.add(LINE_STEPS); }
-        if (mShowCals) { lines.add(LINE_CALS); }
-        if (mShowBatt || mShowMsgs) { lines.add(LINE_POWER); }
-        if (bb != null) { lines.add(LINE_ENERGY); }
-
-        var ruleYs = [s(304), s(342), s(380), s(418)] as Array<Number>;
-        for (var i = 0; i < lines.size(); i++) {
-            var ruleY = ruleYs[i];
-            var line = lines[i];
-            if (line == LINE_STEPS) {
-                drawStepsLine(dc, ruleY);
-            } else if (line == LINE_CALS) {
-                writeOn(dc, mFontBody, ASC_BODY, "cals: " + formatSteps(getCalories()),
-                        mCenterX, ruleY, Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
-            } else if (line == LINE_POWER) {
-                drawBattMsgsLine(dc, ruleY);
-            } else {
-                writeOn(dc, mFontSmall, ASC_SMALL, "energy: " + (bb as Number).toString() + "%",
-                        mCenterX, ruleY, Graphics.TEXT_JUSTIFY_CENTER, mInkBlue);
+        var ruleYs = [ruleY(8), ruleY(9), ruleY(10), ruleY(11)] as Array<Number>;
+        var row = 0;
+        for (var i = 0; i < 4; i++) {
+            var left = metricParts(mFields[i * 2]);
+            var right = metricParts(mFields[i * 2 + 1]);
+            if (left == null && right == null) {
+                continue;   // both empty (or the watch has no such data)
             }
+            drawFieldRule(dc, ruleYs[row], row,
+                          left, fieldInk(mFields[i * 2], mPens[i * 2]),
+                          right, fieldInk(mFields[i * 2 + 1], mPens[i * 2 + 1]));
+            row++;
         }
     }
 
-    // Steps in black scrawl with the pulse doodled in red beside a little
-    // heart, the whole block centered. Either half can be turned off, in which
-    // case the other one is centered on the rule by itself.
-    private function drawStepsLine(dc as Dc, ruleY as Number) as Void {
-        var stepsStr = "steps: " + formatSteps(getSteps());
-        if (!mShowHr) {
-            writeOn(dc, mFontBody, ASC_BODY, stepsStr, mCenterX, ruleY,
-                    Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
-            return;
+    // One rule's worth: up to two fields, written as one centered group.
+    private function drawFieldRule(dc as Dc, ruleY as Number, row as Number,
+                                   left as Array or Null, leftInk as Number,
+                                   right as Array or Null, rightInk as Number) as Void {
+        // The top two rules are written in the bigger body hand and the bottom
+        // two in the small one, so the note still reads big-to-small down the
+        // page however the slots happen to be filled.
+        var small = (row >= 2);
+
+        // How much rule there is to write on: the screen is round, so the
+        // lower rules are shorter than the ones near the middle.
+        var usable = 2 * chordHalf(mCenterX, ruleY - mCenterY) - s(20);
+
+        // Widest form first, both labels written out. If the pair won't fit,
+        // try the small hand.
+        if (!small && rowWidth(dc, small, left, right, true) > usable) {
+            small = true;
         }
-        var hr = getHeartRate();
-        var hrStr = (hr == null) ? "--" : hr.toString();
-        // With the steps hidden, the heart + pulse is the whole line.
-        var stepsW = mShowSteps ? dc.getTextWidthInPixels(stepsStr, mFontBody as Graphics.FontType) : 0;
-        var gap = mShowSteps ? s(16) : 0;
-        var hrW = dc.getTextWidthInPixels(hrStr, mFontBody as Graphics.FontType);
-        var heartW = s(22);
-        var x = mCenterX - (stepsW + gap + heartW + hrW) / 2;
-        if (mShowSteps) {
-            writeOn(dc, mFontBody, ASC_BODY, stepsStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkBlack);
+
+        // Two fields that still won't fit: this rule can't carry them both, so
+        // the right-hand one is left off. Bare unlabelled values ("10 -59ft")
+        // would fit, but nobody can read them - a missing field at least tells
+        // you to move it somewhere with more room, which is what the prompt on
+        // the last two slots warns about.
+        if (left != null && right != null && rowWidth(dc, small, left, right, true) > usable) {
+            right = null;
         }
-        drawHeart(dc, x + stepsW + gap + s(10), ruleY - s(12), s(10), mInkRed);
-        writeOn(dc, mFontBody, ASC_BODY, hrStr, x + stepsW + gap + heartW, ruleY,
-                Graphics.TEXT_JUSTIFY_LEFT, mInkRed);
+
+        // A field left on its own that still won't fit loses its label instead:
+        // a bare value beats a blank rule, and beats running off the edge.
+        var labels = rowWidth(dc, small, left, right, true) <= usable;
+
+        var x = mCenterX - rowWidth(dc, small, left, right, labels) / 2;
+        if (left != null) {
+            x = writeField(dc, small, left, leftInk, x, ruleY, labels);
+            if (right != null) { x += s(16); }
+        }
+        if (right != null) {
+            writeField(dc, small, right, rightInk, x, ruleY, labels);
+        }
     }
 
-    // Device battery in blue cursive with the phone's notification count
-    // jotted in red beside it, the pair centered (this rule sits below the
-    // bottom punch hole, so centering is safe at any value). Either half can
-    // be turned off, leaving the other centered on the rule by itself.
-    private function drawBattMsgsLine(dc as Dc, ruleY as Number) as Void {
-        var battStr = "batt: " + getBattery() + "%";
-        var msgs = System.getDeviceSettings().notificationCount;
-        var msgStr = (msgs == null || msgs == 0) ? "no msgs" : msgs.toString() + " msgs!";
-        if (!mShowMsgs) {
-            writeOn(dc, mFontSmall, ASC_SMALL, battStr, mCenterX, ruleY,
-                    Graphics.TEXT_JUSTIFY_CENTER, mInkBlue);
-            return;
+    private function rowWidth(dc as Dc, small as Boolean, left as Array or Null,
+                              right as Array or Null, labels as Boolean) as Number {
+        var w = 0;
+        if (left != null) { w += fieldWidth(dc, small, left, labels); }
+        if (right != null) { w += fieldWidth(dc, small, right, labels); }
+        if (left != null && right != null) { w += s(16); }
+        return w;
+    }
+
+    private function fieldWidth(dc as Dc, small as Boolean, parts as Array, labels as Boolean) as Number {
+        var w = dc.getTextWidthInPixels(fieldText(parts, labels), rowFont(small) as Graphics.FontType);
+        if (parts[2] as Boolean) { w += s(22); }   // room for the doodled heart
+        return w;
+    }
+
+    // A field reads "label: value" ("steps: 8,432"), or bare "8,432" once the
+    // rule has run out of room for the words.
+    private function fieldText(parts as Array, labels as Boolean) as String {
+        return (labels ? (parts[0] as String) : "") + (parts[1] as String);
+    }
+
+    private function rowFont(small as Boolean) as Graphics.FontType or Null {
+        return small ? mFontSmall : mFontBody;
+    }
+
+    // Write one field left-aligned at x and return the x just past it.
+    private function writeField(dc as Dc, small as Boolean, parts as Array, ink as Number,
+                                x as Number, ruleY as Number, labels as Boolean) as Number {
+        var tx = x;
+        if (parts[2] as Boolean) {
+            drawHeart(dc, x + s(10), ruleY - s(12), s(10), ink);
+            tx = x + s(22);
         }
-        if (!mShowBatt) {
-            writeOn(dc, mFontSmall, ASC_SMALL, msgStr, mCenterX, ruleY,
-                    Graphics.TEXT_JUSTIFY_CENTER, mInkRed);
-            return;
+        var text = fieldText(parts, labels);
+        var font = rowFont(small);
+        writeOn(dc, font, small ? ASC_SMALL : ASC_BODY, text, tx, ruleY,
+                Graphics.TEXT_JUSTIFY_LEFT, ink);
+        return tx + dc.getTextWidthInPixels(text, font as Graphics.FontType);
+    }
+
+    // ------------------------------------------------------------- metrics
+
+    // What a slot writes: [label, value, doodled?]. A metric returns null when
+    // this watch has no value for it - the slot then behaves as if it were
+    // empty, which is how Body Battery and weather have always degraded.
+    private function metricParts(id as Number) as Array or Null {
+        if (id == M_NONE) { return null; }
+
+        // The pulse is written with a little heart instead of a word, and it
+        // says "--" rather than vanishing when there's no reading yet.
+        if (id == M_HR) {
+            var hr = getHeartRate();
+            return ["", (hr == null) ? "--" : hr.toString(), true];
         }
-        var battW = dc.getTextWidthInPixels(battStr, mFontSmall as Graphics.FontType);
-        var msgW = dc.getTextWidthInPixels(msgStr, mFontSmall as Graphics.FontType);
-        var x = mCenterX - (battW + s(18) + msgW) / 2;
-        writeOn(dc, mFontSmall, ASC_SMALL, battStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkBlue);
-        writeOn(dc, mFontSmall, ASC_SMALL, msgStr, x + battW + s(18), ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkRed);
+        if (id == M_MSGS) {
+            var n = System.getDeviceSettings().notificationCount;
+            return ["", (n == null || n == 0) ? "no msgs" : n.toString() + " msgs!", false];
+        }
+
+        if (id == M_STEPS) { return ["steps: ", formatSteps(getSteps()), false]; }
+        if (id == M_CALS)  { return ["cals: ", formatSteps(getCalories()), false]; }
+        if (id == M_BATT)  { return ["batt: ", getBattery().toString() + "%", false]; }
+
+        if (id == M_DIST) {
+            var d = getDistanceStr();
+            return (d == null) ? null : ["dist: ", d, false];
+        }
+        if (id == M_FLOORS) {
+            var f = getFloors();
+            return (f == null) ? null : ["floors: ", f.toString(), false];
+        }
+        if (id == M_ACTIVE) {
+            var a = getActiveMinutes();
+            return (a == null) ? null : ["active: ", a.toString() + "m", false];
+        }
+        if (id == M_GOAL) {
+            var g = getStepGoalPct();
+            return (g == null) ? null : ["goal: ", g.toString() + "%", false];
+        }
+        if (id == M_ENERGY) {
+            var bb = getBodyBattery();
+            return (bb == null) ? null : ["energy: ", bb.toString() + "%", false];
+        }
+        if (id == M_STRESS) {
+            var st = getStress();
+            return (st == null) ? null : ["stress: ", st.toString(), false];
+        }
+        if (id == M_BREATH) {
+            var br = getRespiration();
+            return (br == null) ? null : ["breaths: ", br.toString(), false];
+        }
+        if (id == M_BATTDAYS) {
+            var bd = getBatteryDays();
+            return (bd == null) ? null : ["batt: ", bd.toString() + "d", false];
+        }
+        if (id == M_ALARMS) {
+            var al = getAlarms();
+            return (al == null) ? null : ["alarms: ", al.toString(), false];
+        }
+        if (id == M_ALT) {
+            var alt = getAltitudeStr();
+            return (alt == null) ? null : ["alt: ", alt, false];
+        }
+        return null;
+    }
+
+    // One pen per category, the way the note has always been written: the
+    // activity numbers in black scrawl, the pulse and the phone note in red,
+    // and everything to do with the watch or the body in blue cursive.
+    private function metricInk(id as Number) as Number {
+        if (id == M_HR || id == M_MSGS) {
+            return mInkRed;
+        }
+        if (id == M_STEPS || id == M_CALS || id == M_DIST ||
+            id == M_FLOORS || id == M_ACTIVE || id == M_GOAL) {
+            return mInkBlack;
+        }
+        return mInkBlue;
     }
 
     // Weather on the two rules between the date and the time: the doodled
@@ -704,6 +898,99 @@ class NotebookView extends WatchUi.WatchFace {
             return info.calories as Number;
         }
         return 0;
+    }
+
+    // Distance walked today in the watch's own units ("3.4mi" / "5.5km").
+    // ActivityMonitor reports it in centimeters.
+    private function getDistanceStr() as String or Null {
+        var info = ActivityMonitor.getInfo();
+        if (info == null || !(info has :distance) || info.distance == null) {
+            return null;
+        }
+        var cm = (info.distance as Number).toFloat();
+        var settings = System.getDeviceSettings();
+        var metric = !(settings has :distanceUnits) || settings.distanceUnits == System.UNIT_METRIC;
+        var v = metric ? cm / 100000.0 : cm / 160934.0;
+        return v.format("%.1f") + (metric ? "km" : "mi");
+    }
+
+    private function getFloors() as Number or Null {
+        var info = ActivityMonitor.getInfo();
+        if (info != null && (info has :floorsClimbed) && info.floorsClimbed != null) {
+            return info.floorsClimbed as Number;
+        }
+        return null;
+    }
+
+    private function getActiveMinutes() as Number or Null {
+        var info = ActivityMonitor.getInfo();
+        if (info != null && (info has :activeMinutesDay) && info.activeMinutesDay != null) {
+            var am = info.activeMinutesDay as ActivityMonitor.ActiveMinutes;
+            if (am.total != null) {
+                return am.total as Number;
+            }
+        }
+        return null;
+    }
+
+    // Progress toward today's step goal, as a percentage.
+    private function getStepGoalPct() as Number or Null {
+        var info = ActivityMonitor.getInfo();
+        if (info == null || info.steps == null ||
+            !(info has :stepGoal) || info.stepGoal == null) {
+            return null;
+        }
+        var goal = info.stepGoal as Number;
+        if (goal <= 0) {
+            return null;
+        }
+        return ((info.steps as Number) * 100) / goal;
+    }
+
+    private function getStress() as Number or Null {
+        var info = ActivityMonitor.getInfo();
+        if (info != null && (info has :stressScore) && info.stressScore != null) {
+            return info.stressScore as Number;
+        }
+        return null;
+    }
+
+    private function getRespiration() as Number or Null {
+        var info = ActivityMonitor.getInfo();
+        if (info != null && (info has :respirationRate) && info.respirationRate != null) {
+            return info.respirationRate as Number;
+        }
+        return null;
+    }
+
+    // Whole days of watch battery left, as the watch estimates it.
+    private function getBatteryDays() as Number or Null {
+        var stats = System.getSystemStats();
+        if (stats != null && (stats has :batteryInDays) && stats.batteryInDays != null) {
+            return (stats.batteryInDays as Float).toNumber();
+        }
+        return null;
+    }
+
+    private function getAlarms() as Number or Null {
+        var settings = System.getDeviceSettings();
+        if (settings != null && (settings has :alarmCount) && settings.alarmCount != null) {
+            return settings.alarmCount as Number;
+        }
+        return null;
+    }
+
+    // Current altitude in the watch's own units. Activity reports it in meters.
+    private function getAltitudeStr() as String or Null {
+        var info = Activity.getActivityInfo();
+        if (info == null || !(info has :altitude) || info.altitude == null) {
+            return null;
+        }
+        var m = (info.altitude as Float);
+        var settings = System.getDeviceSettings();
+        var metric = !(settings has :elevationUnits) || settings.elevationUnits == System.UNIT_METRIC;
+        var v = metric ? m : m * 3.28084;
+        return formatSteps(v.toNumber()) + (metric ? "m" : "ft");
     }
 
     private function getBattery() as Number {

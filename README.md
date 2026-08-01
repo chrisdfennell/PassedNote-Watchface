@@ -67,8 +67,9 @@ Every line of handwriting sits ON the notebook rules, like the real thing.
 | **Dynamic weather doodle** | The icon is sketched in pen strokes and switches with the live conditions: sun, sun-behind-cloud, cloud, rain, snowflake, or a storm cloud with a red lightning bolt. |
 | **Notebook paper, drawn procedurally** | Rules, margin, and punch holes are all drawn to scale on every panel size — no background bitmaps. |
 | **Dark page** | The same note on near-black paper, written in gel pens — white, electric blue, and hot pink — with the printed rules and margin dimmed right down so the ink is the only bright thing. Pen strokes thicken by a pixel, the way gel ink lays down heavier than ballpoint. |
-| **Settings** | Choose how big the time is written, which pen wrote it (blue / black / red), and the paper style (white filler paper, a yellow legal pad, or the dark page). |
-| **Every field is optional** | Date, weather, steps, heart rate, calories, battery, notifications, and Body Battery each have their own on/off switch. Hiding one closes the gap — the lines below move up a rule — so you never get a blank rule mid-note. Turn them all off and the page is just the time. |
+| **Settings** | Choose how big the time is written, which pen wrote it, and the paper style (white filler paper, a yellow legal pad, or the dark page). |
+| **Write your own note** | The four rules below the time carry two fields each, and every one of the eight slots picks from sixteen metrics — steps, heart rate, calories, distance, floors, active minutes, step goal, Body Battery, stress, respiration, battery, battery days, notifications, alarms, altitude, or nothing at all. Empty a rule and it closes up; empty them all and the page is just the time. |
+| **A pen per field** | Each slot also picks its own pen — blue or black ballpoint, or a red, green, or purple gel pen — so the note can be written in any mixture you like. Left on automatic a field keeps the pen its category has always used. Pens follow the paper: green is a green ballpoint on filler paper and a neon green gel pen on the dark page. |
 | **Always-On mode** | On AMOLED watches the sleeping face is a black page with just the time in dim ink, shifted a little each minute to satisfy burn-in protection. The ink follows your chosen pen, and follows the gel pens when the dark page is selected. |
 | **Graceful degradation** | Weather, Body Battery, and heart rate all hide cleanly when the device has no data — the note just gets shorter. |
 
@@ -79,22 +80,41 @@ Configure from the Connect IQ store app / Garmin Connect mobile:
 | Setting | Options | Default |
 |---|---|---|
 | **Time Size** | Normal · Large · Huge | Normal |
-| **Time Pen** | 🖊 Blue ballpoint · ✒ Black ballpoint · ❤ Red gel pen | Blue |
+| **Time Pen** | 🖊 Blue · ✒ Black · ❤ Red · 🍏 Green · 🍇 Purple | Blue |
 | **Paper** | 📄 Notebook paper · 📒 Yellow legal pad · 🌙 Dark (gel pens) | Notebook |
 | **Show Date** | on / off | on |
 | **Show Weather** | on / off | on |
-| **Show Steps** | on / off | on |
-| **Show Heart Rate** | on / off | on |
-| **Show Calories** | on / off | on |
-| **Show Battery** | on / off | on |
-| **Show Notifications** | on / off | on |
-| **Show Body Battery** | on / off | on |
+| **Line 1–4 · left / right** | any of the sixteen fields below | see below |
+| **Line 1–4 · left / right pen** | ✏ Automatic · 🖊 Blue · ✒ Black · ❤ Red · 🍏 Green · 🍇 Purple | Automatic |
 
-The four lines below the time (steps + pulse, calories, battery + notifications,
-Body Battery) take the notebook rules from the top down, so switching a field
-off moves the ones below it up a rule rather than leaving a blank rule behind.
-Steps and heart rate share a rule, as do battery and notifications; turn off
-either half and the other centers on the rule by itself.
+### Fields
+
+Each of the eight slots holds one of these, or `— nothing —`:
+
+| | | |
+|---|---|---|
+| 👟 Steps | ❤ Heart rate | 🔋 Watch battery % |
+| 🔥 Calories | 🔋 Body Battery | 📅 Watch battery days |
+| 📏 Distance | 😬 Stress | 💬 Notifications |
+| 🪜 Floors climbed | 💨 Respiration | ⏰ Alarms |
+| ⏱ Active minutes | 🎯 Step goal % | ⛰ Altitude |
+
+Out of the box they spell out the note the face has always written — steps +
+pulse, calories, battery + notifications, then Body Battery.
+
+**Layout.** The four lines take the notebook rules from the top down, so a line
+with both slots empty closes up and the lines below move up a rule rather than
+leaving a blank rule behind. A slot whose metric the watch can't measure behaves
+the same way. The bottom rules are shorter than the ones near the middle: a pair
+that won't fit is written in the smaller hand, and if it still won't fit the
+right-hand field is left off — so put your longest fields on the upper lines.
+
+**Pens.** `Automatic` keeps the pen that field's category has always used —
+activity in black scrawl, pulse and notifications in red, watch and body numbers
+in blue cursive — which is what makes the stock arrangement read as one kid's
+handwriting. Pick a pen explicitly and it overrides that. Every pen themes with
+the paper, so the same choice gives you a ballpoint on filler paper and a gel pen
+on the dark page.
 
 ## 📱 Hardware & Scaling
 

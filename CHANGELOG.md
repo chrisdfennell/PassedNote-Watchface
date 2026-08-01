@@ -4,6 +4,51 @@ All notable changes to Passed Note are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project aims to
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-08-01
+
+### Added
+- **Pick what the note says.** The four rules below the time now carry two
+  configurable slots each, and every one of the eight picks from sixteen
+  metrics: steps, heart rate, calories, **distance**, **floors climbed**,
+  **active minutes**, **step goal %**, Body Battery, **stress**,
+  **respiration**, battery %, **battery days**, notifications, **alarms**,
+  **altitude**, or nothing. A slot the watch can't measure behaves as empty.
+- **A pen for every field.** Each slot also chooses its own pen, so the note can
+  be written in any mixture you like. Left on `Automatic` a field keeps the pen
+  its category has always used, which is what makes the stock arrangement read
+  as one kid's handwriting.
+- **Two more pens** — green and purple — available to the fields and to the
+  **Time Pen**. Like the existing three they follow the paper: a ballpoint on
+  filler paper, a neon gel pen on the dark page, and a dimmed version on the
+  AMOLED always-on screen.
+
+### Fixed
+- **Handwriting sits on the rules again on every panel.** Text baselines were
+  scaled from 454-base coordinates while the rules themselves were drawn at
+  multiples of the scaled rule spacing. The two agree only on a 454px screen;
+  everywhere else integer division rounded them apart and the writing drifted
+  off its rule, by up to 7px at the bottom of a 390px panel. Baselines are now
+  derived from the same grid the rules are drawn on.
+- **Tall and tailed letters are no longer clipped.** Ink Free draws its
+  ascenders and descenders outside the nominal font metrics, so `gen_fonts.py`
+  emitted glyphs with negative `yoffset` and Connect IQ clipped whatever fell
+  outside the line box — shaving the top off letters like the `f` in "floors"
+  and the tail off the `g` in "energy". The generator now gives the line box
+  enough headroom for the actual ink and shifts the glyphs to match. Only the
+  body font was affected; the atlases are unchanged, and `ASC_BODY` moves to
+  0.707 to match the new metrics.
+
+### Changed
+- The `Show Steps` / `Show Heart Rate` / `Show Calories` / `Show Battery` /
+  `Show Notifications` / `Show Body Battery` toggles from 1.3.0 are **replaced**
+  by the `— nothing —` option on each slot, which does the same job with more
+  control. `Show Date` and `Show Weather` stay, since those sit on their own
+  rules above the time. Anyone who had customized the 1.3.0 toggles gets the
+  default arrangement back.
+- A pair of fields that won't fit a rule is written in the smaller hand, and if
+  it still won't fit the right-hand field is left off rather than written as an
+  unreadable bare value.
+
 ## [1.3.0] - 2026-08-01
 
 ### Added

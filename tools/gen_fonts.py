@@ -98,6 +98,27 @@ def gen(spec, size, outdir):
         glyphs.append({"ch": ch, "l": l, "t": t, "w": max(r - l, 0), "h": max(b - t, 0),
                        "adv": int(round(font.getlength(ch)))})
 
+    # PIL's ascent is a nominal face metric, not a promise about the ink: in
+    # these handwriting faces the tall lowercase (f, d, b, k, l) is drawn a
+    # pixel or two ABOVE it, giving a negative bbox top. BMFont yoffset is
+    # measured down from the top of the line box, so a negative one puts ink
+    # outside the box and Connect IQ's renderer clips it - which sliced the
+    # tops off letters like the f in "floors".
+    #
+    # Give the line box exactly that much headroom and push every glyph down by
+    # the same amount. Each glyph keeps its position relative to the baseline
+    # (both yoffset and base move together), so nothing shifts on the page.
+    # g["t"] stays the true bbox top - the rasterizer below needs it to place
+    # ink inside each cell. Only the emitted yoffset moves.
+    pad_top = max(0, -min((g["t"] for g in glyphs), default=0))
+    for g in glyphs:
+        g["yoff"] = g["t"] + pad_top
+    ascent += pad_top
+    line_height += pad_top
+
+    # Same again for anything hanging below the box (descenders on some faces).
+    line_height = max(line_height, max((g["yoff"] + g["h"] for g in glyphs), default=0))
+
     max_w = max((g["w"] for g in glyphs), default=1)
     atlas_w = next_pow2(max(128, max_w + PAD * 2))
     x, y, row_h = PAD, PAD, 0
@@ -136,11 +157,11 @@ def gen(spec, size, outdir):
         lines.append(
             "char id=%d x=%d y=%d width=%d height=%d xoffset=%d yoffset=%d "
             "xadvance=%d page=0 chnl=15"
-            % (ord(g["ch"]), g["x"], g["y"], g["w"], g["h"], g["l"], g["t"], g["adv"]))
+            % (ord(g["ch"]), g["x"], g["y"], g["w"], g["h"], g["l"], g["yoff"], g["adv"]))
     lines.append("kernings count=0")
     with open(os.path.join(outdir, spec["name"] + ".fnt"), "w", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
-    return size, atlas_w, atlas_h
+    return size, atlas_w, atlas_h, ascent / float(line_height)
 
 
 if __name__ == "__main__":
@@ -151,8 +172,11 @@ if __name__ == "__main__":
         print("== %dx%d -> %s ==" % (w, h, reldir))
         for spec in FONTS:
             size = max(8, int(round(spec["size"] * scale)))
-            s, aw, ah = gen(spec, size, outdir)
-            print("   %-11s size=%d atlas=%dx%d" % (spec["name"], s, aw, ah))
+            s, aw, ah, asc_ratio = gen(spec, size, outdir)
+            # asc_ratio is base/lineHeight - the ASC_* constants in
+            # NotebookView.mc, which is how the face puts a baseline on a rule.
+            print("   %-11s size=%d atlas=%dx%d asc=%.3f"
+                  % (spec["name"], s, aw, ah, asc_ratio))
         with open(os.path.join(outdir, "fonts.xml"), "w", newline="\n") as f:
             f.write(FONTS_XML)
     print("Done.")

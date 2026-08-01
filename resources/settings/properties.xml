@@ -8,31 +8,38 @@
     <!-- How big the time is written. 0=normal 1=large 2=huge -->
     <property id="TimeSize" type="number">0</property>
 
-    <!-- Which fields are written on the note. Everything but the time can be
-         left off; the lines below the time close up so there is no blank rule
-         in the middle of the note. -->
-
-    <!-- Show the date line above the weather -->
+    <!-- The date and the weather have their own rules above the time -->
     <property id="ShowDate" type="boolean">true</property>
-
-    <!-- Show the weather block between the date and the time -->
     <property id="ShowWeather" type="boolean">true</property>
 
-    <!-- Show the step count -->
-    <property id="ShowSteps" type="boolean">true</property>
+    <!-- The four rules below the time, two slots each (left and right).
+         See the M_* catalog in source/NotebookView.mc:
+           0=nothing  1=steps    2=calories  3=distance  4=floors
+           5=active minutes      6=step goal %           7=heart rate
+           8=Body Battery        9=stress   10=respiration
+          11=battery %          12=battery days         13=notifications
+          14=alarms             15=altitude
+         The defaults spell out the note the face has always written. -->
+    <property id="Field1L" type="number">1</property>   <!-- steps -->
+    <property id="Field1R" type="number">7</property>   <!-- heart rate -->
+    <property id="Field2L" type="number">2</property>   <!-- calories -->
+    <property id="Field2R" type="number">0</property>   <!-- nothing -->
+    <property id="Field3L" type="number">11</property>  <!-- battery % -->
+    <property id="Field3R" type="number">13</property>  <!-- notifications -->
+    <property id="Field4L" type="number">8</property>   <!-- Body Battery -->
+    <property id="Field4R" type="number">0</property>   <!-- nothing -->
 
-    <!-- Show the doodled heart + heart rate beside the steps -->
-    <property id="ShowHeartRate" type="boolean">true</property>
-
-    <!-- Show the calorie count -->
-    <property id="ShowCalories" type="boolean">true</property>
-
-    <!-- Show the watch battery percentage -->
-    <property id="ShowBattery" type="boolean">true</property>
-
-    <!-- Show the phone notification count beside the battery -->
-    <property id="ShowNotifications" type="boolean">true</property>
-
-    <!-- Show Body Battery ("energy") on the last rule -->
-    <property id="ShowBodyBattery" type="boolean">true</property>
+    <!-- The pen each slot is written with:
+           0=automatic (the pen that field's category has always used)
+           1=blue  2=black  3=red  4=green  5=purple
+         Pens follow the paper, so green is a green ballpoint on filler paper
+         and a neon green gel pen on the dark page. -->
+    <property id="Pen1L" type="number">0</property>
+    <property id="Pen1R" type="number">0</property>
+    <property id="Pen2L" type="number">0</property>
+    <property id="Pen2R" type="number">0</property>
+    <property id="Pen3L" type="number">0</property>
+    <property id="Pen3R" type="number">0</property>
+    <property id="Pen4L" type="number">0</property>
+    <property id="Pen4R" type="number">0</property>
 </properties>

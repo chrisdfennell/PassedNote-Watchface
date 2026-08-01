@@ -14,6 +14,8 @@
             <listEntry value="0">@Strings.InkBlue</listEntry>
             <listEntry value="1">@Strings.InkBlack</listEntry>
             <listEntry value="2">@Strings.InkRed</listEntry>
+            <listEntry value="3">@Strings.InkGreen</listEntry>
+            <listEntry value="4">@Strings.InkPurple</listEntry>
         </settingConfig>
     </setting>
 
@@ -26,9 +28,7 @@
         </settingConfig>
     </setting>
 
-    <!-- What gets written on the note, top to bottom. Turn them all off for a
-         page with nothing but the time on it. -->
-
+    <!-- The date and the weather sit on their own rules above the time -->
     <setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDateTitle" prompt="@Strings.ShowDatePrompt">
         <settingConfig type="boolean" />
     </setting>
@@ -37,27 +37,255 @@
         <settingConfig type="boolean" />
     </setting>
 
-    <setting propertyKey="@Properties.ShowSteps" title="@Strings.ShowStepsTitle" prompt="@Strings.ShowStepsPrompt">
-        <settingConfig type="boolean" />
+    <!-- The four rules below the time, two slots to a rule, each slot with
+         its own pen. Set a slot to nothing to leave it blank; a rule with
+         both slots blank is skipped and the rules below it move up. -->
+
+    <setting propertyKey="@Properties.Field1L" title="@Strings.Field1LTitle" prompt="@Strings.FieldPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen1L" title="@Strings.Pen1LTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowHeartRate" title="@Strings.ShowHeartRateTitle" prompt="@Strings.ShowHeartRatePrompt">
-        <settingConfig type="boolean" />
+    <setting propertyKey="@Properties.Field1R" title="@Strings.Field1RTitle" prompt="@Strings.FieldPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen1R" title="@Strings.Pen1RTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowCalories" title="@Strings.ShowCaloriesTitle" prompt="@Strings.ShowCaloriesPrompt">
-        <settingConfig type="boolean" />
+    <setting propertyKey="@Properties.Field2L" title="@Strings.Field2LTitle" prompt="@Strings.FieldPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen2L" title="@Strings.Pen2LTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowBattery" title="@Strings.ShowBatteryTitle" prompt="@Strings.ShowBatteryPrompt">
-        <settingConfig type="boolean" />
+    <setting propertyKey="@Properties.Field2R" title="@Strings.Field2RTitle" prompt="@Strings.FieldPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen2R" title="@Strings.Pen2RTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowNotifications" title="@Strings.ShowNotificationsTitle" prompt="@Strings.ShowNotificationsPrompt">
-        <settingConfig type="boolean" />
+    <setting propertyKey="@Properties.Field3L" title="@Strings.Field3LTitle" prompt="@Strings.FieldPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen3L" title="@Strings.Pen3LTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.ShowBodyBattery" title="@Strings.ShowBodyBatteryTitle" prompt="@Strings.ShowBodyBatteryPrompt">
-        <settingConfig type="boolean" />
+    <setting propertyKey="@Properties.Field3R" title="@Strings.Field3RTitle" prompt="@Strings.FieldPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen3R" title="@Strings.Pen3RTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.Field4L" title="@Strings.Field4LTitle" prompt="@Strings.FieldLastPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen4L" title="@Strings.Pen4LTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.Field4R" title="@Strings.Field4RTitle" prompt="@Strings.FieldLastPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MetricNone</listEntry>
+            <listEntry value="1">@Strings.MetricSteps</listEntry>
+            <listEntry value="2">@Strings.MetricCals</listEntry>
+            <listEntry value="3">@Strings.MetricDist</listEntry>
+            <listEntry value="4">@Strings.MetricFloors</listEntry>
+            <listEntry value="5">@Strings.MetricActive</listEntry>
+            <listEntry value="6">@Strings.MetricGoal</listEntry>
+            <listEntry value="7">@Strings.MetricHr</listEntry>
+            <listEntry value="8">@Strings.MetricEnergy</listEntry>
+            <listEntry value="9">@Strings.MetricStress</listEntry>
+            <listEntry value="10">@Strings.MetricBreath</listEntry>
+            <listEntry value="11">@Strings.MetricBatt</listEntry>
+            <listEntry value="12">@Strings.MetricBattDays</listEntry>
+            <listEntry value="13">@Strings.MetricMsgs</listEntry>
+            <listEntry value="14">@Strings.MetricAlarms</listEntry>
+            <listEntry value="15">@Strings.MetricAlt</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Pen4R" title="@Strings.Pen4RTitle" prompt="@Strings.PenPrompt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PenAuto</listEntry>
+            <listEntry value="1">@Strings.PenBlue</listEntry>
+            <listEntry value="2">@Strings.PenBlack</listEntry>
+            <listEntry value="3">@Strings.PenRed</listEntry>
+            <listEntry value="4">@Strings.PenGreen</listEntry>
+            <listEntry value="5">@Strings.PenPurple</listEntry>
+        </settingConfig>
     </setting>
 </settings>

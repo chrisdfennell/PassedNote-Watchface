@@ -13,6 +13,8 @@
     <string id="InkBlue">🖊 Blue ballpoint</string>
     <string id="InkBlack">✒ Black ballpoint</string>
     <string id="InkRed">❤ Red gel pen</string>
+    <string id="InkGreen">🍏 Green gel pen</string>
+    <string id="InkPurple">🍇 Purple gel pen</string>
 
     <string id="PaperStyleTitle">Paper</string>
     <string id="PaperStylePrompt">What kind of paper was the note written on?</string>
@@ -26,21 +28,53 @@
     <string id="ShowWeatherTitle">Show Weather</string>
     <string id="ShowWeatherPrompt">Show the doodled weather and temperature between the date and the time.</string>
 
-    <string id="ShowStepsTitle">Show Steps</string>
-    <string id="ShowStepsPrompt">Show your step count. Turning a field off closes the gap — the lines below move up a rule.</string>
+    <!-- The four rules below the time, two slots to a rule -->
+    <string id="Field1LTitle">Line 1 · left</string>
+    <string id="Field1RTitle">Line 1 · right</string>
+    <string id="Field2LTitle">Line 2 · left</string>
+    <string id="Field2RTitle">Line 2 · right</string>
+    <string id="Field3LTitle">Line 3 · left</string>
+    <string id="Field3RTitle">Line 3 · right</string>
+    <string id="Field4LTitle">Line 4 · left</string>
+    <string id="Field4RTitle">Line 4 · right</string>
 
-    <string id="ShowHeartRateTitle">Show Heart Rate</string>
-    <string id="ShowHeartRatePrompt">Show the doodled heart and your pulse beside the steps.</string>
+    <string id="FieldPrompt">What gets written here? Leave a line's two slots both set to nothing and it closes up — the lines below move up a rule.</string>
+    <string id="FieldLastPrompt">What gets written here? These are the short rules at the bottom of the page, so they hold the least. A pair that won't fit is written smaller, and if it still won't fit the right-hand one is left off.</string>
 
-    <string id="ShowCaloriesTitle">Show Calories</string>
-    <string id="ShowCaloriesPrompt">Show the calories you have burned today.</string>
+    <!-- The pen each slot is written with -->
+    <string id="Pen1LTitle">Line 1 · left pen</string>
+    <string id="Pen1RTitle">Line 1 · right pen</string>
+    <string id="Pen2LTitle">Line 2 · left pen</string>
+    <string id="Pen2RTitle">Line 2 · right pen</string>
+    <string id="Pen3LTitle">Line 3 · left pen</string>
+    <string id="Pen3RTitle">Line 3 · right pen</string>
+    <string id="Pen4LTitle">Line 4 · left pen</string>
+    <string id="Pen4RTitle">Line 4 · right pen</string>
 
-    <string id="ShowBatteryTitle">Show Battery</string>
-    <string id="ShowBatteryPrompt">Show the watch battery percentage.</string>
+    <string id="PenPrompt">Which pen wrote this one? Pens follow the paper, so green is a green ballpoint on filler paper and a neon green gel pen on the dark page.</string>
 
-    <string id="ShowNotificationsTitle">Show Notifications</string>
-    <string id="ShowNotificationsPrompt">Show the phone notification count jotted beside the battery.</string>
+    <string id="PenAuto">✏ Automatic</string>
+    <string id="PenBlue">🖊 Blue ballpoint</string>
+    <string id="PenBlack">✒ Black ballpoint</string>
+    <string id="PenRed">❤ Red gel pen</string>
+    <string id="PenGreen">🍏 Green gel pen</string>
+    <string id="PenPurple">🍇 Purple gel pen</string>
 
-    <string id="ShowBodyBatteryTitle">Show Body Battery</string>
-    <string id="ShowBodyBatteryPrompt">Show your Body Battery ("energy") on the last rule. Only appears on watches that measure it.</string>
+    <!-- What a slot can hold -->
+    <string id="MetricNone">— nothing —</string>
+    <string id="MetricSteps">👟 Steps</string>
+    <string id="MetricCals">🔥 Calories</string>
+    <string id="MetricDist">📏 Distance</string>
+    <string id="MetricFloors">🪜 Floors climbed</string>
+    <string id="MetricActive">⏱ Active minutes</string>
+    <string id="MetricGoal">🎯 Step goal %</string>
+    <string id="MetricHr">❤ Heart rate</string>
+    <string id="MetricEnergy">🔋 Body Battery</string>
+    <string id="MetricStress">😬 Stress</string>
+    <string id="MetricBreath">💨 Respiration</string>
+    <string id="MetricBatt">🔋 Watch battery %</string>
+    <string id="MetricBattDays">📅 Watch battery days</string>
+    <string id="MetricMsgs">💬 Notifications</string>
+    <string id="MetricAlarms">⏰ Alarms</string>
+    <string id="MetricAlt">⛰ Altitude</string>
 </strings>
