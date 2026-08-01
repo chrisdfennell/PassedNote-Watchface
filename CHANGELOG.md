@@ -4,6 +4,24 @@ All notable changes to Passed Note are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project aims to
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-08-01
+
+### Added
+- **Every field can be hidden.** Six new toggles join the existing weather and
+  heart-rate ones — **Show Date**, **Show Steps**, **Show Calories**, **Show
+  Battery**, **Show Notifications**, and **Show Body Battery** — so the note can
+  be pared back to whatever you want on it, down to just the time.
+
+### Changed
+- The four lines below the time now **take the notebook rules from the top
+  down** instead of each being pinned to a fixed rule, so hiding a field closes
+  the gap rather than leaving a blank rule in the middle of the note. Lines only
+  ever move up, so nothing lands on the short last rule that wasn't already
+  headed there.
+- Steps and heart rate share a rule, as do battery and notifications. With
+  either half switched off, the other is **centered on the rule by itself**
+  rather than sitting where the pair used to start.
+
 ## [1.2.0] - 2026-07-30
 
 ### Added

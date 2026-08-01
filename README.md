@@ -67,7 +67,8 @@ Every line of handwriting sits ON the notebook rules, like the real thing.
 | **Dynamic weather doodle** | The icon is sketched in pen strokes and switches with the live conditions: sun, sun-behind-cloud, cloud, rain, snowflake, or a storm cloud with a red lightning bolt. |
 | **Notebook paper, drawn procedurally** | Rules, margin, and punch holes are all drawn to scale on every panel size — no background bitmaps. |
 | **Dark page** | The same note on near-black paper, written in gel pens — white, electric blue, and hot pink — with the printed rules and margin dimmed right down so the ink is the only bright thing. Pen strokes thicken by a pixel, the way gel ink lays down heavier than ballpoint. |
-| **Settings** | Choose how big the time is written, which pen wrote it (blue / black / red), the paper style (white filler paper, a yellow legal pad, or the dark page), and toggle the weather block and heart-rate doodle. |
+| **Settings** | Choose how big the time is written, which pen wrote it (blue / black / red), and the paper style (white filler paper, a yellow legal pad, or the dark page). |
+| **Every field is optional** | Date, weather, steps, heart rate, calories, battery, notifications, and Body Battery each have their own on/off switch. Hiding one closes the gap — the lines below move up a rule — so you never get a blank rule mid-note. Turn them all off and the page is just the time. |
 | **Always-On mode** | On AMOLED watches the sleeping face is a black page with just the time in dim ink, shifted a little each minute to satisfy burn-in protection. The ink follows your chosen pen, and follows the gel pens when the dark page is selected. |
 | **Graceful degradation** | Weather, Body Battery, and heart rate all hide cleanly when the device has no data — the note just gets shorter. |
 
@@ -80,8 +81,20 @@ Configure from the Connect IQ store app / Garmin Connect mobile:
 | **Time Size** | Normal · Large · Huge | Normal |
 | **Time Pen** | 🖊 Blue ballpoint · ✒ Black ballpoint · ❤ Red gel pen | Blue |
 | **Paper** | 📄 Notebook paper · 📒 Yellow legal pad · 🌙 Dark (gel pens) | Notebook |
+| **Show Date** | on / off | on |
 | **Show Weather** | on / off | on |
+| **Show Steps** | on / off | on |
 | **Show Heart Rate** | on / off | on |
+| **Show Calories** | on / off | on |
+| **Show Battery** | on / off | on |
+| **Show Notifications** | on / off | on |
+| **Show Body Battery** | on / off | on |
+
+The four lines below the time (steps + pulse, calories, battery + notifications,
+Body Battery) take the notebook rules from the top down, so switching a field
+off moves the ones below it up a rule rather than leaving a blank rule behind.
+Steps and heart rate share a rule, as do battery and notifications; turn off
+either half and the other centers on the rule by itself.
 
 ## 📱 Hardware & Scaling
 

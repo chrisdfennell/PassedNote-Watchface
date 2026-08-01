@@ -5,12 +5,34 @@
     <!-- Paper style. 0=white filler paper 1=yellow legal pad 2=dark (gel pens) -->
     <property id="PaperStyle" type="number">0</property>
 
+    <!-- How big the time is written. 0=normal 1=large 2=huge -->
+    <property id="TimeSize" type="number">0</property>
+
+    <!-- Which fields are written on the note. Everything but the time can be
+         left off; the lines below the time close up so there is no blank rule
+         in the middle of the note. -->
+
+    <!-- Show the date line above the weather -->
+    <property id="ShowDate" type="boolean">true</property>
+
     <!-- Show the weather block between the date and the time -->
     <property id="ShowWeather" type="boolean">true</property>
+
+    <!-- Show the step count -->
+    <property id="ShowSteps" type="boolean">true</property>
 
     <!-- Show the doodled heart + heart rate beside the steps -->
     <property id="ShowHeartRate" type="boolean">true</property>
 
-    <!-- How big the time is written. 0=normal 1=large 2=huge -->
-    <property id="TimeSize" type="number">0</property>
+    <!-- Show the calorie count -->
+    <property id="ShowCalories" type="boolean">true</property>
+
+    <!-- Show the watch battery percentage -->
+    <property id="ShowBattery" type="boolean">true</property>
+
+    <!-- Show the phone notification count beside the battery -->
+    <property id="ShowNotifications" type="boolean">true</property>
+
+    <!-- Show Body Battery ("energy") on the last rule -->
+    <property id="ShowBodyBattery" type="boolean">true</property>
 </properties>

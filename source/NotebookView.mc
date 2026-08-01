@@ -29,6 +29,11 @@ import Toybox.Application;
 //       power     "batt: 82%" + "3 msgs!" in red, then "energy: 87%" on the
 //                 short last rule                          blue cursive
 //
+// Every field except the time can be switched off in the settings. The four
+// lines below the time take the rules from the top down, so hiding one closes
+// the gap rather than leaving a blank rule mid-note; turn them all off and the
+// page is just the time.
+//
 // Text baselines sit ON the notebook rules (like real handwriting) using the
 // per-font ascent ratios measured from the generated .fnt metrics.
 //
@@ -108,9 +113,18 @@ class NotebookView extends WatchUi.WatchFace {
     // --- Settings (see resources/settings) ---
     private var mTimeInk as Number = 0;         // 0=blue 1=black 2=red
     private var mPaperStyle as Number = 0;      // 0=white filler 1=yellow legal 2=dark
-    private var mShowWeather as Boolean = true;
-    private var mShowHr as Boolean = true;
     private var mTimeSize as Number = 0;        // 0=normal 1=large 2=huge
+
+    // Which fields get written on the note. Every one of these can be turned
+    // off - the time is the only thing that always stays.
+    private var mShowDate as Boolean = true;
+    private var mShowWeather as Boolean = true;
+    private var mShowSteps as Boolean = true;
+    private var mShowHr as Boolean = true;
+    private var mShowCals as Boolean = true;
+    private var mShowBatt as Boolean = true;
+    private var mShowMsgs as Boolean = true;
+    private var mShowEnergy as Boolean = true;
 
     // --- Active theme -------------------------------------------------------
     // The paper and the three pens for the chosen PaperStyle. Everything draws
@@ -138,9 +152,15 @@ class NotebookView extends WatchUi.WatchFace {
             if (Application has :Properties) {
                 mTimeInk = propNum("TimeInk", mTimeInk);
                 mPaperStyle = propNum("PaperStyle", mPaperStyle);
-                mShowWeather = propBool("ShowWeather", mShowWeather);
-                mShowHr = propBool("ShowHeartRate", mShowHr);
                 mTimeSize = propNum("TimeSize", mTimeSize);
+                mShowDate = propBool("ShowDate", mShowDate);
+                mShowWeather = propBool("ShowWeather", mShowWeather);
+                mShowSteps = propBool("ShowSteps", mShowSteps);
+                mShowHr = propBool("ShowHeartRate", mShowHr);
+                mShowCals = propBool("ShowCalories", mShowCals);
+                mShowBatt = propBool("ShowBattery", mShowBatt);
+                mShowMsgs = propBool("ShowNotifications", mShowMsgs);
+                mShowEnergy = propBool("ShowBodyBattery", mShowEnergy);
             }
         } catch (e) {
             // keep defaults
@@ -347,12 +367,14 @@ class NotebookView extends WatchUi.WatchFace {
         var timeStr = hour.toString() + ":" + clock.min.format("%02d");
 
         // Date line, rule 2: neat printing in black pen. "friday, jul 4"
-        var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-        var days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as Array<String>;
-        var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as Array<String>;
-        var dateStr = days[(today.day_of_week as Number) - 1] + ", " +
-                      months[(today.month as Number) - 1] + " " + today.day;
-        writeOn(dc, mFontDate, ASC_DATE, dateStr, mCenterX, s(76), Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
+        if (mShowDate) {
+            var today = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+            var days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as Array<String>;
+            var months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] as Array<String>;
+            var dateStr = days[(today.day_of_week as Number) - 1] + ", " +
+                          months[(today.month as Number) - 1] + " " + today.day;
+            writeOn(dc, mFontDate, ASC_DATE, dateStr, mCenterX, s(76), Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
+        }
 
         // Weather on the two rules between the date and the time: doodled
         // icon + temperature, then the day's condition word.
@@ -370,23 +392,53 @@ class NotebookView extends WatchUi.WatchFace {
         var halfW = dc.getTextWidthInPixels(timeStr, mFontTime as Graphics.FontType) / 2 + s(6);
         drawSquiggle(dc, mCenterX - halfW, mCenterX + halfW, s(276), s(4), ink);
 
-        // Below the time everything is centered, grouped by category with
-        // one pen per category: activity in black scrawl (steps + pulse,
-        // then calories), power in blue cursive (battery - with the phone
-        // note in red beside it - then Body Battery on the short last rule).
-        drawStepsLine(dc, s(304));
-        writeOn(dc, mFontBody, ASC_BODY, "cals: " + formatSteps(getCalories()),
-                mCenterX, s(342), Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
-        drawBattMsgsLine(dc, s(380));
-        var bb = getBodyBattery();
-        if (bb != null) {
-            writeOn(dc, mFontSmall, ASC_SMALL, "energy: " + bb.toString() + "%",
-                    mCenterX, s(418), Graphics.TEXT_JUSTIFY_CENTER, mInkBlue);
+        drawBodyLines(dc);
+    }
+
+    // The lines below the time: four rules, centered, grouped by category with
+    // one pen per category - activity in black scrawl (steps + pulse, then
+    // calories), power in blue cursive (battery, with the phone note in red
+    // beside it, then Body Battery).
+    //
+    // Whichever lines are turned on take the rules from the top down, so
+    // hiding a field closes the gap instead of leaving a blank rule in the
+    // middle of the note. Lines only ever move up, so nothing lands on the
+    // short last rule that wasn't already going there.
+    private const LINE_STEPS  = 0;
+    private const LINE_CALS   = 1;
+    private const LINE_POWER  = 2;
+    private const LINE_ENERGY = 3;
+
+    private function drawBodyLines(dc as Dc) as Void {
+        var bb = mShowEnergy ? getBodyBattery() : null;
+
+        var lines = [] as Array<Number>;
+        if (mShowSteps || mShowHr) { lines.add(LINE_STEPS); }
+        if (mShowCals) { lines.add(LINE_CALS); }
+        if (mShowBatt || mShowMsgs) { lines.add(LINE_POWER); }
+        if (bb != null) { lines.add(LINE_ENERGY); }
+
+        var ruleYs = [s(304), s(342), s(380), s(418)] as Array<Number>;
+        for (var i = 0; i < lines.size(); i++) {
+            var ruleY = ruleYs[i];
+            var line = lines[i];
+            if (line == LINE_STEPS) {
+                drawStepsLine(dc, ruleY);
+            } else if (line == LINE_CALS) {
+                writeOn(dc, mFontBody, ASC_BODY, "cals: " + formatSteps(getCalories()),
+                        mCenterX, ruleY, Graphics.TEXT_JUSTIFY_CENTER, mInkBlack);
+            } else if (line == LINE_POWER) {
+                drawBattMsgsLine(dc, ruleY);
+            } else {
+                writeOn(dc, mFontSmall, ASC_SMALL, "energy: " + (bb as Number).toString() + "%",
+                        mCenterX, ruleY, Graphics.TEXT_JUSTIFY_CENTER, mInkBlue);
+            }
         }
     }
 
-    // Rule 8: steps in black scrawl with the pulse doodled in red beside a
-    // little heart, the whole block centered.
+    // Steps in black scrawl with the pulse doodled in red beside a little
+    // heart, the whole block centered. Either half can be turned off, in which
+    // case the other one is centered on the rule by itself.
     private function drawStepsLine(dc as Dc, ruleY as Number) as Void {
         var stepsStr = "steps: " + formatSteps(getSteps());
         if (!mShowHr) {
@@ -396,23 +448,38 @@ class NotebookView extends WatchUi.WatchFace {
         }
         var hr = getHeartRate();
         var hrStr = (hr == null) ? "--" : hr.toString();
-        var stepsW = dc.getTextWidthInPixels(stepsStr, mFontBody as Graphics.FontType);
+        // With the steps hidden, the heart + pulse is the whole line.
+        var stepsW = mShowSteps ? dc.getTextWidthInPixels(stepsStr, mFontBody as Graphics.FontType) : 0;
+        var gap = mShowSteps ? s(16) : 0;
         var hrW = dc.getTextWidthInPixels(hrStr, mFontBody as Graphics.FontType);
         var heartW = s(22);
-        var x = mCenterX - (stepsW + s(16) + heartW + hrW) / 2;
-        writeOn(dc, mFontBody, ASC_BODY, stepsStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkBlack);
-        drawHeart(dc, x + stepsW + s(16) + s(10), ruleY - s(12), s(10), mInkRed);
-        writeOn(dc, mFontBody, ASC_BODY, hrStr, x + stepsW + s(16) + heartW, ruleY,
+        var x = mCenterX - (stepsW + gap + heartW + hrW) / 2;
+        if (mShowSteps) {
+            writeOn(dc, mFontBody, ASC_BODY, stepsStr, x, ruleY, Graphics.TEXT_JUSTIFY_LEFT, mInkBlack);
+        }
+        drawHeart(dc, x + stepsW + gap + s(10), ruleY - s(12), s(10), mInkRed);
+        writeOn(dc, mFontBody, ASC_BODY, hrStr, x + stepsW + gap + heartW, ruleY,
                 Graphics.TEXT_JUSTIFY_LEFT, mInkRed);
     }
 
-    // Rule 10: device battery in blue cursive with the phone's notification
-    // count jotted in red beside it, the pair centered (this rule sits below
-    // the bottom punch hole, so centering is safe at any value).
+    // Device battery in blue cursive with the phone's notification count
+    // jotted in red beside it, the pair centered (this rule sits below the
+    // bottom punch hole, so centering is safe at any value). Either half can
+    // be turned off, leaving the other centered on the rule by itself.
     private function drawBattMsgsLine(dc as Dc, ruleY as Number) as Void {
         var battStr = "batt: " + getBattery() + "%";
         var msgs = System.getDeviceSettings().notificationCount;
         var msgStr = (msgs == null || msgs == 0) ? "no msgs" : msgs.toString() + " msgs!";
+        if (!mShowMsgs) {
+            writeOn(dc, mFontSmall, ASC_SMALL, battStr, mCenterX, ruleY,
+                    Graphics.TEXT_JUSTIFY_CENTER, mInkBlue);
+            return;
+        }
+        if (!mShowBatt) {
+            writeOn(dc, mFontSmall, ASC_SMALL, msgStr, mCenterX, ruleY,
+                    Graphics.TEXT_JUSTIFY_CENTER, mInkRed);
+            return;
+        }
         var battW = dc.getTextWidthInPixels(battStr, mFontSmall as Graphics.FontType);
         var msgW = dc.getTextWidthInPixels(msgStr, mFontSmall as Graphics.FontType);
         var x = mCenterX - (battW + s(18) + msgW) / 2;

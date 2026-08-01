@@ -26,13 +26,38 @@
         </settingConfig>
     </setting>
 
-    <!-- Toggle the weather block -->
+    <!-- What gets written on the note, top to bottom. Turn them all off for a
+         page with nothing but the time on it. -->
+
+    <setting propertyKey="@Properties.ShowDate" title="@Strings.ShowDateTitle" prompt="@Strings.ShowDatePrompt">
+        <settingConfig type="boolean" />
+    </setting>
+
     <setting propertyKey="@Properties.ShowWeather" title="@Strings.ShowWeatherTitle" prompt="@Strings.ShowWeatherPrompt">
         <settingConfig type="boolean" />
     </setting>
 
-    <!-- Toggle the heart rate doodle -->
+    <setting propertyKey="@Properties.ShowSteps" title="@Strings.ShowStepsTitle" prompt="@Strings.ShowStepsPrompt">
+        <settingConfig type="boolean" />
+    </setting>
+
     <setting propertyKey="@Properties.ShowHeartRate" title="@Strings.ShowHeartRateTitle" prompt="@Strings.ShowHeartRatePrompt">
+        <settingConfig type="boolean" />
+    </setting>
+
+    <setting propertyKey="@Properties.ShowCalories" title="@Strings.ShowCaloriesTitle" prompt="@Strings.ShowCaloriesPrompt">
+        <settingConfig type="boolean" />
+    </setting>
+
+    <setting propertyKey="@Properties.ShowBattery" title="@Strings.ShowBatteryTitle" prompt="@Strings.ShowBatteryPrompt">
+        <settingConfig type="boolean" />
+    </setting>
+
+    <setting propertyKey="@Properties.ShowNotifications" title="@Strings.ShowNotificationsTitle" prompt="@Strings.ShowNotificationsPrompt">
+        <settingConfig type="boolean" />
+    </setting>
+
+    <setting propertyKey="@Properties.ShowBodyBattery" title="@Strings.ShowBodyBatteryTitle" prompt="@Strings.ShowBodyBatteryPrompt">
         <settingConfig type="boolean" />
     </setting>
 </settings>

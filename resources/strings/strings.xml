@@ -20,9 +20,27 @@
     <string id="PaperLegal">📒 Yellow legal pad</string>
     <string id="PaperDark">🌙 Dark (gel pens)</string>
 
+    <string id="ShowDateTitle">Show Date</string>
+    <string id="ShowDatePrompt">Write the day and date at the top of the note.</string>
+
     <string id="ShowWeatherTitle">Show Weather</string>
     <string id="ShowWeatherPrompt">Show the doodled weather and temperature between the date and the time.</string>
 
+    <string id="ShowStepsTitle">Show Steps</string>
+    <string id="ShowStepsPrompt">Show your step count. Turning a field off closes the gap — the lines below move up a rule.</string>
+
     <string id="ShowHeartRateTitle">Show Heart Rate</string>
     <string id="ShowHeartRatePrompt">Show the doodled heart and your pulse beside the steps.</string>
+
+    <string id="ShowCaloriesTitle">Show Calories</string>
+    <string id="ShowCaloriesPrompt">Show the calories you have burned today.</string>
+
+    <string id="ShowBatteryTitle">Show Battery</string>
+    <string id="ShowBatteryPrompt">Show the watch battery percentage.</string>
+
+    <string id="ShowNotificationsTitle">Show Notifications</string>
+    <string id="ShowNotificationsPrompt">Show the phone notification count jotted beside the battery.</string>
+
+    <string id="ShowBodyBatteryTitle">Show Body Battery</string>
+    <string id="ShowBodyBatteryPrompt">Show your Body Battery ("energy") on the last rule. Only appears on watches that measure it.</string>
 </strings>
